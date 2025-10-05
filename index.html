@@ -1,0 +1,380 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart_Campus_Connect</title>
+  <link rel="stylesheet" href="https://stackedit.io/style.css" />
+</head>
+
+<body class="stackedit">
+  <div class="stackedit__html"><h1 id="📜-smart-campus-connect-–-requirement-sheet-a-to-z">📜 Smart Campus Connect – Requirement Sheet (A-to-Z)</h1>
+<h3 id="📍-general-theme">📍 General Theme</h3>
+<p>You are tasked with designing and building <strong>Smart Campus Connect</strong> — a system for managing <strong>students, parents, teachers, and administrators</strong> with academic records, communication features, and analytics.</p>
+<p>The development must <strong>start from scratch</strong> with Java basics and incrementally evolve into a <strong>production-ready microservice architecture</strong>.</p>
+<hr>
+<h2 id="part-a-java-basics-oop--core-concepts"><strong>Part A: Java Basics (OOP &amp; Core Concepts)</strong></h2>
+<p><strong>Q1. OOP Modeling</strong></p>
+<ul>
+<li>
+<p>Design Java classes for:</p>
+<ul>
+<li>
+<p><code>Student { id, name, age, className, grades }</code></p>
+</li>
+<li>
+<p><code>Teacher { id, name, subject, contactInfo }</code></p>
+</li>
+<li>
+<p><code>Parent { id, name, studentId, phone, address }</code></p>
+</li>
+<li>
+<p><code>Course { id, title, description, teacherId }</code></p>
+</li>
+</ul>
+</li>
+<li>
+<p>Apply:</p>
+<ul>
+<li>
+<p>Encapsulation (private fields + getters/setters).</p>
+</li>
+<li>
+<p>Inheritance (e.g., <code>User → Student/Teacher/Parent</code>).</p>
+</li>
+<li>
+<p>Polymorphism (method overriding for <code>getRoleDescription()</code>).</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><strong>Q2. Collections &amp; Generics</strong></p>
+<ul>
+<li>
+<p>Store multiple <code>Students</code> in a <code>HashMap&lt;Integer, Student&gt;</code>.</p>
+</li>
+<li>
+<p>Write generic utility:</p>
+<pre class=" language-java"><code class="prism  language-java"><span class="token keyword">public</span> <span class="token operator">&lt;</span>T<span class="token operator">&gt;</span> <span class="token keyword">void</span> <span class="token function">printList</span><span class="token punctuation">(</span>List<span class="token operator">&lt;</span>T<span class="token operator">&gt;</span> list<span class="token punctuation">)</span>
+
+</code></pre>
+</li>
+</ul>
+<p><strong>Q3. Exception Handling</strong></p>
+<ul>
+<li>
+<p>Create custom exceptions:</p>
+<ul>
+<li>
+<p><code>EnrollmentException</code></p>
+</li>
+<li>
+<p><code>InvalidGradeException</code></p>
+</li>
+</ul>
+</li>
+</ul>
+<p><strong>Q4. File I/O</strong></p>
+<ul>
+<li>Save and load student data using <strong>serialization</strong> (<code>ObjectOutputStream</code>).</li>
+</ul>
+<hr>
+<h2 id="part-b-core-java-jdbc-concurrency-networking"><strong>Part B: Core Java (JDBC, Concurrency, Networking)</strong></h2>
+<p><strong>Q5. Database Schema (SQL design)</strong></p>
+<pre class=" language-sql"><code class="prism  language-sql"><span class="token keyword">TABLE</span> Students <span class="token punctuation">(</span>
+  id <span class="token keyword">INT</span> <span class="token keyword">PRIMARY</span> <span class="token keyword">KEY</span><span class="token punctuation">,</span>
+  name <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  age <span class="token keyword">INT</span><span class="token punctuation">,</span>
+  className <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  grades JSON
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">TABLE</span> Teachers <span class="token punctuation">(</span>
+  id <span class="token keyword">INT</span> <span class="token keyword">PRIMARY</span> <span class="token keyword">KEY</span><span class="token punctuation">,</span>
+  name <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  subject <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  contactInfo <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">TABLE</span> Parents <span class="token punctuation">(</span>
+  id <span class="token keyword">INT</span> <span class="token keyword">PRIMARY</span> <span class="token keyword">KEY</span><span class="token punctuation">,</span>
+  name <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  studentId <span class="token keyword">INT</span> <span class="token keyword">REFERENCES</span> Students<span class="token punctuation">(</span>id<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  phone <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">15</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  address <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">TABLE</span> Courses <span class="token punctuation">(</span>
+  id <span class="token keyword">INT</span> <span class="token keyword">PRIMARY</span> <span class="token keyword">KEY</span><span class="token punctuation">,</span>
+  title <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+  description <span class="token keyword">TEXT</span><span class="token punctuation">,</span>
+  teacherId <span class="token keyword">INT</span> <span class="token keyword">REFERENCES</span> Teachers<span class="token punctuation">(</span>id<span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+</code></pre>
+<p><strong>Q6. JDBC</strong></p>
+<ul>
+<li>
+<p>Write DAO classes: <code>StudentDAO</code>, <code>TeacherDAO</code>.</p>
+</li>
+<li>
+<p>Implement CRUD with <strong>prepared statements</strong>.</p>
+</li>
+<li>
+<p>Use <strong>connection pooling</strong> (HikariCP suggested).</p>
+</li>
+</ul>
+<p><strong>Q7. Multithreading</strong></p>
+<ul>
+<li>
+<p>Use <code>ExecutorService</code> to:</p>
+<ul>
+<li>
+<p>Generate report cards in parallel.</p>
+</li>
+<li>
+<p>Bulk student imports.</p>
+</li>
+</ul>
+</li>
+</ul>
+<p><strong>Q8. Networking (Core Java)</strong></p>
+<ul>
+<li>
+<p>Build a <strong>TCP socket server</strong> for basic student query:</p>
+<ul>
+<li>
+<p>Client sends: <code>"GET_STUDENT 101"</code>.</p>
+</li>
+<li>
+<p>Server responds with student JSON.</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="part-c-advanced-java-servlets-rest-apis-filters-security"><strong>Part C: Advanced Java (Servlets, REST APIs, Filters, Security)</strong></h2>
+<p><strong>Q9. REST API Design (JAX-RS / Jersey)</strong><br>
+Endpoints:</p>
+<ul>
+<li>
+<p><code>POST /students</code> → add student</p>
+</li>
+<li>
+<p><code>GET /students/{id}</code> → get student</p>
+</li>
+<li>
+<p><code>PUT /students/{id}</code> → update student</p>
+</li>
+<li>
+<p><code>DELETE /students/{id}</code> → delete student</p>
+</li>
+</ul>
+<p><strong>Q10. Filters &amp; Security</strong></p>
+<ul>
+<li>
+<p>Write a Servlet <strong>logging filter</strong> → logs request path, time.</p>
+</li>
+<li>
+<p>Implement <strong>JWT Authentication</strong> filter.</p>
+</li>
+</ul>
+<p><strong>Q11. Role-based Access Control</strong></p>
+<ul>
+<li>
+<p><code>Admin</code>: full access.</p>
+</li>
+<li>
+<p><code>Teacher</code>: can update grades, attendance.</p>
+</li>
+<li>
+<p><code>Parent</code>: can only view child’s progress.</p>
+</li>
+</ul>
+<hr>
+<h2 id="part-d-messaging--caching-kafka--redis"><strong>Part D: Messaging &amp; Caching (Kafka + Redis)</strong></h2>
+<p><strong>Q12. Kafka Use Case</strong></p>
+<ul>
+<li>
+<p>Define topics:</p>
+<ul>
+<li>
+<p><code>attendance-events</code></p>
+</li>
+<li>
+<p><code>fee-payment-events</code></p>
+</li>
+</ul>
+</li>
+<li>
+<p>When attendance is marked → publish event → consumer notifies parent.</p>
+</li>
+</ul>
+<p><strong>Q13. Redis Use Case</strong></p>
+<ul>
+<li>
+<p>Cache frequently accessed students (<code>GET /students/{id}</code>).</p>
+</li>
+<li>
+<p>Store online/offline status for WebSocket chat.</p>
+</li>
+</ul>
+<hr>
+<h2 id="part-e-real-time-communication-websocket"><strong>Part E: Real-Time Communication (WebSocket)</strong></h2>
+<p><strong>Q14. WebSocket Design</strong></p>
+<ul>
+<li>
+<p>Endpoint: <code>/ws/chat</code></p>
+</li>
+<li>
+<p>Model:</p>
+<pre class=" language-json"><code class="prism  language-json"><span class="token punctuation">{</span> <span class="token string">"from"</span><span class="token punctuation">:</span> <span class="token string">"teacher1"</span><span class="token punctuation">,</span> <span class="token string">"to"</span><span class="token punctuation">:</span> <span class="token string">"parent101"</span><span class="token punctuation">,</span> <span class="token string">"message"</span><span class="token punctuation">:</span> <span class="token string">"Your child was absent today."</span> <span class="token punctuation">}</span>
+
+</code></pre>
+</li>
+<li>
+<p>Store live sessions in <code>ConcurrentHashMap&lt;String, Session&gt;</code>.</p>
+</li>
+</ul>
+<hr>
+<h2 id="part-f-microservices--deployment"><strong>Part F: Microservices + Deployment</strong></h2>
+<p><strong>Q15. Service Split</strong></p>
+<ul>
+<li>
+<p><strong>Student Service</strong> → CRUD students.</p>
+</li>
+<li>
+<p><strong>Parent Service</strong> → Parent details, notifications.</p>
+</li>
+<li>
+<p><strong>Communication Service</strong> → WebSocket + Kafka integration.</p>
+</li>
+<li>
+<p><strong>Admin Service</strong> → Reports &amp; analytics.</p>
+</li>
+</ul>
+<p><strong>Q16. Nginx Routing Rules</strong></p>
+<ul>
+<li>
+<p><code>/studentpersonal/*</code> → Student service.</p>
+</li>
+<li>
+<p><code>/parent/*</code> → Parent service.</p>
+</li>
+<li>
+<p><code>/admin/*</code> → Admin service.</p>
+</li>
+</ul>
+<p><strong>Q17. Deployment</strong></p>
+<ul>
+<li>
+<p>Run each microservice in <strong>Tomcat containers</strong>.</p>
+</li>
+<li>
+<p>Route via <strong>Nginx reverse proxy</strong>.</p>
+</li>
+</ul>
+<hr>
+<h2 id="part-g-monitoring--logging"><strong>Part G: Monitoring &amp; Logging</strong></h2>
+<p><strong>Q18. Logging</strong></p>
+<ul>
+<li>
+<p>Use <strong>SLF4J + Logback</strong> with JSON format logs.</p>
+</li>
+<li>
+<p>Store logs in files per service.</p>
+</li>
+</ul>
+<p><strong>Q19. Monitoring</strong></p>
+<ul>
+<li>
+<p>Expose <code>/metrics</code> endpoint:</p>
+<ul>
+<li>
+<p>API request count.</p>
+</li>
+<li>
+<p>Avg response time.</p>
+</li>
+<li>
+<p>Kafka consumer lag.</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="part-h-design-patterns-apply-everywhere"><strong>Part H: Design Patterns (Apply Everywhere)</strong></h2>
+<ul>
+<li>
+<p><strong>Singleton</strong> → DB connection pool, Redis client.</p>
+</li>
+<li>
+<p><strong>Factory</strong> → Create user objects.</p>
+</li>
+<li>
+<p><strong>Observer</strong> → Parent notification system.</p>
+</li>
+<li>
+<p><strong>Strategy</strong> → Payment methods (Card, UPI, Netbanking).</p>
+</li>
+<li>
+<p><strong>Proxy</strong> → Access control on APIs.</p>
+</li>
+</ul>
+<hr>
+<h2 id="part-i-testing--final-showcase"><strong>Part I: Testing &amp; Final Showcase</strong></h2>
+<p><strong>Q20. Testing</strong></p>
+<ul>
+<li>
+<p>Write <strong>JUnit + Mockito</strong> unit tests for DAOs and Services.</p>
+</li>
+<li>
+<p>Integration test for REST APIs with in-memory DB (H2).</p>
+</li>
+</ul>
+<p><strong>Q21. Final Deliverable</strong></p>
+<ul>
+<li>
+<p>End-to-end <strong>working system</strong> with:</p>
+<ul>
+<li>
+<p>REST APIs</p>
+</li>
+<li>
+<p>WebSocket chat</p>
+</li>
+<li>
+<p>Kafka + Redis events</p>
+</li>
+<li>
+<p>Secure login with JWT</p>
+</li>
+<li>
+<p>Microservices routed by Nginx</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Include:</p>
+<ul>
+<li>
+<p><strong>UML Diagrams</strong> (Class, Sequence, Deployment).</p>
+</li>
+<li>
+<p><strong>API Documentation</strong> (Swagger).</p>
+</li>
+<li>
+<p><strong>DB Schema ER Diagram</strong>.</p>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<p>💡 This structure ensures that by following each <strong>Q1–Q21</strong>, you cover <strong>100% of Java basics, core, and advanced enterprise-level server development</strong> in one showcasable project.</p>
+<hr>
+<p>Do you want me to now <strong>prepare the same sheet in exam-style format</strong> (like actual question paper sections with marks allocation: Part A – 10 marks, Part B – 20 marks, etc.) so you can treat it like a real challenge?</p>
+</div>
+</body>
+
+</html>
